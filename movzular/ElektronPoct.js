@@ -1,0 +1,15 @@
+window.Movzular["11"] = function (c) {
+    const K = Kit, QY = [["Təhsil", /dərs|imtahan|universitet|tapşırıq|sərbəst|müəllim/i], ["Maliyyə", /ödəniş|hesab|faktura|təqaüd|borc/i], ["Təhlükəsizlik", /parol|giriş|təhlükəsizlik|hesabınız/i], ["Spam", /endirim|qazan|kampaniya|pulsuz|klik/i]];
+    const sin = (m) => (QY.find(([, r]) => r.test(m.s + " " + m.t)) || ["Digər"])[0];
+    const M = [["dekanliq@mdu.edu.az", "İmtahan cədvəli", "Yaz imtahanlarının cədvəli yenilənib."], ["promo@market.az", "Böyük endirim kampaniyası", "Pulsuz çatdırılma qazanmaq üçün klik edin!"], ["muhasibat@mdu.edu.az", "Təqaüd ödənişi", "Təqaüd hesabınıza köçürülüb."], ["it@mdu.edu.az", "Parolun yenilənməsi", "Təhlükəsizlik üçün parolunuzu dəyişin."], ["dost@mail.az", "Həftə sonu görüşü", "Cümə axşamı görüşək?"], ["muellim@mdu.edu.az", "Sərbəst iş tapşırığı", "Praktiki iş üçün son tarix 20-ci gündür."]].map((x) => ({ f: x[0], s: x[1], t: x[2], r: 0 }));
+    K.h(c, "11. Elektron poçt idarəetmə informasiya sistemləri", "Mesajların təsnifatı və axtarışı modelini yaratmaq", "Gələn məktubları açar sözlərlə avtomatik qovluqlara ayırmaq.", "Hər məktub mövzu və mətnindəki açar sözlərə görə qaydalarla təsnif olunur (Təhsil, Maliyyə, Təhlükəsizlik, Spam, Digər). Yeni məktub yazanda da avtomatik təsnif edilir. Məktuba klik etdikdə oxunmuş sayılır.");
+    const $ = K.ui(c, `<div class="controls"><input id="q" placeholder="Məktublarda axtar"></div><div class="tabs" id="tb"></div><div class="cols"><div id="sy"></div><div id="dt" class="summary-box">Məktub seçin.</div></div>
+        <div class="controls"><input id="f" placeholder="Kimdən"><input id="s" placeholder="Mövzu"><input id="t" placeholder="Mətn"><button id="b">Daxil olan məktub əlavə et</button></div>`); let k = "Hamısı";
+    function ciz() {
+        const q = $("#q").value.toLowerCase(), qs = ["Hamısı", ...QY.map((x) => x[0]), "Digər"];
+        $("#tb").innerHTML = qs.map((x) => `<button class="${x === k ? "on" : ""}" data-k="${x}">${x} (${M.filter((m) => x === "Hamısı" || sin(m) === x).length})</button>`).join("") + `<span class="qeyd">Oxunmamış: ${M.filter((m) => !m.r).length}</span>`;
+        $("#sy").innerHTML = M.map((m, i) => [m, i]).filter(([m]) => (k === "Hamısı" || sin(m) === k) && (m.f + m.s + m.t).toLowerCase().includes(q)).map(([m, i]) => `<div class="msg ${m.r ? "" : "un"}" data-i="${i}">${K.esc(m.s)}<br><small>${K.esc(m.f)} | <span class="badge">${sin(m)}</span></small></div>`).join("");
+    }
+    c.addEventListener("click", (e) => { const a = e.target.closest("[data-k]"), b = e.target.closest("[data-i]"); if (a) k = a.dataset.k; else if (b) { const m = M[b.dataset.i]; m.r = 1; $("#dt").innerHTML = `<b>${K.esc(m.s)}</b><br><small>${K.esc(m.f)}</small><p>${K.esc(m.t)}</p>Qovluq: <b>${sin(m)}</b>`; } else return; ciz(); });
+    $("#q").oninput = ciz; $("#b").onclick = () => { if ($("#s").value.trim()) { M.unshift({ f: $("#f").value.trim() || "naməlum@mail.az", s: $("#s").value.trim(), t: $("#t").value.trim(), r: 0 }); $("#f").value = $("#s").value = $("#t").value = ""; ciz(); } }; ciz();
+};

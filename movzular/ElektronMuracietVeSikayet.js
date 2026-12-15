@@ -1,0 +1,13 @@
+window.Movzular["16"] = function (c) {
+    const K = Kit, ST = ["Qəbul edildi", "İcrada", "Cavablandı"], SLA = 5;
+    K.h(c, "16. Elektron müraciət və şikayətlərin idarə edilməsi sistemi", "Müraciətlərin qeydiyyatı və izlənməsi sistemini hazırlamaq", "Vətəndaş müraciətlərini unikal nömrə ilə qeydə alıb icra müddətini izləmək.", "Müraciət göndərdikdə unikal nömrə (M-2026-xxx) verilir və 5 iş günü SLA müddəti başlayır. İşçi statusu irəlilədir, müraciətçi isə nömrə ilə vəziyyətini izləyir. Gecikən müraciətlər qırmızı işarələnir.");
+    const T = [{ id: "M-2026-001", ad: "Rəşad Cəfərov", n: "Şikayət", m: "Yataqxanada isti su yoxdur", s: 1, g: 3 }, { id: "M-2026-002", ad: "Leyla Babayeva", n: "Təklif", m: "Kitabxana iş saatları uzadılsın", s: 0, g: 1 }];
+    const $ = K.ui(c, `<div class="controls"><input id="a" placeholder="Ad, soyad"><select id="n"><option>Müraciət</option><option>Şikayət</option><option>Təklif</option></select><input id="m" placeholder="Mövzu" style="min-width:220px"><button id="b">Göndər</button></div><div class="controls"><input id="q" placeholder="Nömrə ilə izlə (M-2026-001) və ya axtar"><select id="f"><option value="">Bütün statuslar</option>${ST.map((s, i) => `<option value="${i}">${s}</option>`).join("")}</select></div><div id="o"></div>`);
+    function ciz() {
+        const q = $("#q").value.toLowerCase(), f = $("#f").value;
+        $("#o").innerHTML = K.st([["Ümumi", T.length], ["İcrada", T.filter((t) => t.s === 1).length], ["Cavablanan", T.filter((t) => t.s === 2).length], ["Gecikən", T.filter((t) => t.s < 2 && t.g > SLA).length, T.some((t) => t.s < 2 && t.g > SLA) ? "l4" : ""]]) +
+            K.tb(["Nömrə", "Müraciətçi", "Növ", "Mövzu", "İrəliləyiş", "SLA", ""], T.map((t, i) => [i, t]).filter(([, t]) => (t.id + t.m + t.ad).toLowerCase().includes(q) && (f === "" || t.s === +f)).map(([i, t]) => [`<b>${t.id}</b>`, K.esc(t.ad), t.n, K.esc(t.m), `<div class="steps">${ST.map((_, j) => `<i class="${j <= t.s ? "on" : ""}"></i>`).join("")}</div><small>${ST[t.s]}</small>`, t.s === 2 ? "Bağlanıb" : `<span class="badge ${t.g > SLA ? "no" : "yes"}">${t.g}/${SLA} gün</span>`, t.s < 2 ? `<button class="ikinci" data-i="${i}">Növbəti</button>` : ""]));
+    }
+    $("#b").onclick = () => { if (!$("#m").value.trim()) return; T.unshift({ id: "M-2026-" + String(T.length + 1).padStart(3, "0"), ad: $("#a").value.trim() || "Anonim", n: $("#n").value, m: $("#m").value.trim(), s: 0, g: 0 }); $("#m").value = ""; ciz(); };
+    $("#o").addEventListener("click", (e) => { const i = e.target.dataset.i; if (i !== undefined) { T[i].s++; ciz(); } }); $("#q").oninput = $("#f").onchange = ciz; ciz();
+};

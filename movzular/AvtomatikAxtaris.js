@@ -1,0 +1,14 @@
+window.Movzular["7"] = function (c) {
+    const K = Kit, B = [["Verilənlər bazasının layihələndirilməsi", "Kitab", 2021, "A. Məmmədov"], ["Süni intellektə giriş", "Kitab", 2023, "L. Əliyeva"], ["Şəbəkə təhlükəsizliyi əsasları", "Məqalə", 2022, "R. Həsənov"], ["Python ilə məlumat təhlili", "Kitab", 2024, "N. Quliyeva"], ["Böyük məlumatların emalı", "Məqalə", 2023, "E. Cəfərov"], ["Veb proqramlaşdırma", "Dərslik", 2020, "S. Babayev"], ["İnformasiya sistemlərinin layihələndirilməsi", "Dərslik", 2019, "A. Məmmədov"], ["Blokçeyn texnologiyaları", "Məqalə", 2024, "O. Qasımov"], ["Maşın öyrənməsi alqoritmləri", "Dərslik", 2022, "L. Əliyeva"], ["Bulud hesablamaları", "Məqalə", 2021, "R. Həsənov"], ["Rəqəmsal təhsil mühiti", "Məqalə", 2025, "N. Quliyeva"], ["Mobil tətbiqlərin hazırlanması", "Kitab", 2023, "S. Babayev"], ["Verilənlər strukturu və alqoritmlər", "Dərslik", 2018, "E. Cəfərov"], ["Kiber təhlükəsizlik", "Kitab", 2025, "O. Qasımov"]];
+    K.h(c, "7. İnformasiya sistemlərində məlumatların avtomatik axtarışı", "Axtarış və filtrasiya sistemi yaratmaq", "Elektron kitabxana kataloqunda sürətli axtarış və filtrasiya aparmaq.", "Axtarış yazdıqca nəticələr dərhal yenilənir. Başlıqda tapılan söz 3, müəllifdə 2 bal qazanır və nəticələr uyğunluğa görə sıralanır. Kateqoriya, il və sıralama ilə süzmək olur.");
+    const $ = K.ui(c, `<div class="controls"><input id="q" placeholder="Axtar: başlıq və ya müəllif"><select id="k"><option value="">Bütün növlər</option><option>Kitab</option><option>Məqalə</option><option>Dərslik</option></select><select id="y"><option value="0">İstənilən il</option><option value="2022">2022 və yeni</option><option value="2024">2024 və yeni</option></select><select id="s"><option value="u">Uyğunluğa görə</option><option value="n">Yeni əvvəl</option><option value="a">Əlifba</option></select></div><div id="o"></div>`);
+    const rx = (q) => new RegExp("(" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi");
+    function ciz() {
+        const t0 = performance.now(), q = $("#q").value.trim().toLowerCase(), k = $("#k").value, y = +$("#y").value, s = $("#s").value;
+        let r = B.map((b) => ({ b, p: q ? (b[0].toLowerCase().includes(q) ? 3 : 0) + (b[3].toLowerCase().includes(q) ? 2 : 0) : 1 })).filter((x) => x.p && (!k || x.b[1] === k) && x.b[2] >= y);
+        r.sort((a, b) => (s === "n" ? b.b[2] - a.b[2] : s === "a" ? a.b[0].localeCompare(b.b[0], "az") : b.p - a.p));
+        const hl = (t) => (q ? K.esc(t).replace(rx(K.esc(q)), "<mark>$1</mark>") : K.esc(t));
+        $("#o").innerHTML = K.st([["Nəticə", r.length + " / " + B.length], ["Müddət", (performance.now() - t0).toFixed(2) + " ms"]]) + `<div class="kartlar">${r.map((x) => `<div class="kart"><small>${x.b[1]} | ${x.b[2]}</small><h5>${hl(x.b[0])}</h5><small>${hl(x.b[3])}</small></div>`).join("") || "<p>Nəticə tapılmadı.</p>"}</div>`;
+    }
+    c.querySelectorAll("input,select").forEach((e) => e.addEventListener("input", ciz)); ciz();
+};
